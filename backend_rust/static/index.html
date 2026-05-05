@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARXH AI - Autonomous Intelligence System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #eee;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #e94560;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #a0a0a0;
+            font-size: 1rem;
+        }
+
+        .container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .panel h2 {
+            color: #e94560;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel h2::before {
+            content: "▸";
+            color: #feca57;
+        }
+
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            max-width: 85%;
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .message.ai {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: #1a1a2e;
+        }
+
+        .message.system {
+            background: rgba(233, 69, 96, 0.2);
+            border: 1px solid #e94560;
+            text-align: center;
+            font-size: 0.9rem;
+            max-width: 100%;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group input, .input-group textarea {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .input-group input::placeholder, .input-group textarea::placeholder {
+            color: #888;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: #1a1a2e;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(56, 239, 125, 0.4);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #feca57;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background: rgba(56, 239, 125, 0.2);
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #38ef7d;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .log-container {
+            height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-left: 3px solid #667eea;
+            padding-left: 10px;
+        }
+
+        .log-entry.info { border-color: #48dbfb; }
+        .log-entry.success { border-color: #38ef7d; }
+        .log-entry.warning { border-color: #feca57; }
+        .log-entry.error { border-color: #e94560; }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-list li::before {
+            content: "✓";
+            color: #38ef7d;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🔥 ARXH AI</h1>
+        <p>Autonomous Intelligence System • Mojo Core + Rust Infrastructure</p>
+    </header>
+
+    <main class="container">
+        <!-- Chat Panel -->
+        <div class="panel">
+            <h2>AI Conversation</h2>
+            <div class="chat-container" id="chatContainer">
+                <div class="message system">
+                    🤖 ARXH AI is ready. Ask me anything or start an autonomous session.
+                </div>
+            </div>
+            <div class="input-group">
+                <input type="text" id="queryInput" placeholder="Ask ARXH AI something...">
+                <button class="btn btn-primary" onclick="sendQuery()">Send</button>
+            </div>
+        </div>
+
+        <!-- Stats Panel -->
+        <div class="panel">
+            <h2>System Status</h2>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span id="systemStatus">System Operational</span>
+            </div>
+            <br><br>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Uptime</h3>
+                    <div class="value" id="uptime">0s</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Documents</h3>
+                    <div class="value" id="docCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Queries</h3>
+                    <div class="value" id="queryCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Agents</h3>
+                    <div class="value" id="agentCount">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Autonomous Control -->
+        <div class="panel">
+            <h2>Autonomous Control</h2>
+            <ul class="feature-list">
+                <li>Neural Engine (Mixture of Experts)</li>
+                <li>Knowledge Base with Vector Search</li>
+                <li>Multi-Agent Coordination</li>
+                <li>Self-Learning Capabilities</li>
+                <li>Real-time Data Ingestion</li>
+            </ul>
+            <br>
+            <div class="input-group">
+                <input type="number" id="durationInput" placeholder="Duration (seconds)" value="60">
+                <button class="btn btn-secondary" onclick="startAutonomous()">Start Autonomous Mode</button>
+            </div>
+        </div>
+
+        <!-- Logs Panel -->
+        <div class="panel">
+            <h2>System Logs</h2>
+            <div class="log-container" id="logContainer">
+                <div class="log-entry info">[System] ARXH AI initialized</div>
+                <div class="log-entry info">[System] Connected to Mojo Core</div>
+                <div class="log-entry success">[System] Web server started on port 8080</div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>ARXH AI v1.0.0 • Built with 🦀 Rust + 🔥 Mojo • © 2026</p>
+    </footer>
+
+    <script>
+        let queryCounter = 0;
+        let ws = null;
+
+        // Connect to WebSocket
+        function connectWebSocket() {
+            ws = new WebSocket(`ws://${window.location.host}/ws`);
+            
+            ws.onmessage = (event) => {
+                addLog(event.data, 'info');
+            };
+
+            ws.onclose = () => {
+                setTimeout(connectWebSocket, 3000);
+            };
+        }
+
+        // Add message to chat
+        function addMessage(text, type) {
+            const container = document.getElementById('chatContainer');
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.textContent = text;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Add log entry
+        function addLog(text, level = 'info') {
+            const container = document.getElementById('logContainer');
+            const div = document.createElement('div');
+            div.className = `log-entry ${level}`;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Send query to AI
+        async function sendQuery() {
+            const input = document.getElementById('queryInput');
+            const query = input.value.trim();
+            
+            if (!query) return;
+
+            addMessage(query, 'user');
+            input.value = '';
+            queryCounter++;
+            document.getElementById('queryCount').textContent = queryCounter;
+            addLog(`Processing query: ${query.substring(0, 50)}...`, 'info');
+
+            try {
+                const response = await fetch('/api/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, context_limit: 5 })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    addMessage(`Error: ${data.error}`, 'system');
+                    addLog(`Query failed: ${data.error}`, 'error');
+                } else {
+                    addMessage(data.response, 'ai');
+                    addLog(`Query processed in ${data.processing_time_ms}ms`, 'success');
+                }
+            } catch (error) {
+                addMessage(`Connection error: ${error.message}`, 'system');
+                addLog(`Connection error: ${error.message}`, 'error');
+            }
+        }
+
+        // Start autonomous session
+        async function startAutonomous() {
+            const duration = parseFloat(document.getElementById('durationInput').value) || 60;
+            
+            addLog(`Starting autonomous session for ${duration}s...`, 'warning');
+            addMessage(`🤖 Starting autonomous exploration for ${duration} seconds...`, 'system');
+
+            try {
+                const response = await fetch('/api/autonomous', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ duration_seconds: duration })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    addLog(`Autonomous session ${data.session_id} started`, 'success');
+                    addMessage(`✅ Autonomous session started! ID: ${data.session_id}`, 'system');
+                } else {
+                    addLog('Failed to start autonomous session', 'error');
+                }
+            } catch (error) {
+                addLog(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Update stats periodically
+        async function updateStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (!data.error) {
+                    document.getElementById('uptime').textContent = `${data.uptime_seconds}s`;
+                    document.getElementById('docCount').textContent = data.documents_stored;
+                    // agentCount not in stats yet
+                }
+            } catch (error) {
+                console.error('Failed to fetch stats:', error);
+            }
+        }
+
+        // Handle Enter key in input
+        document.getElementById('queryInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendQuery();
+        });
+
+        // Initialize
+        connectWebSocket();
+        setInterval(updateStats, 5000);
+        updateStats();
+    </script>
+</body>
+</html>
